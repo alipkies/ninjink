@@ -2,14 +2,18 @@
 
 Ninjink is a tiny-ninja browser platformer (momentum, wall jumps, gold, switch → exit door, mines, drones, rockets). It is Ariel's side project. It was built in a claude.ai chat and is being handed to Claude Code to deploy at **ninjink.com** and keep adding levels.
 
-## Start here (first session checklist)
+## Hosting (set up 2026-12-01)
 
-1. Make sure these files are in the repo root: `index.html`, `levels.js`, `CLAUDE.md`, `tools/solve.py`.
-2. Create a GitHub repo named `ninjink` and push. Plain static site: no build step, no framework, no package.json needed.
-3. Deploy with **Netlify**: "Add new site → Import from Git → ninjink". Build command: *(empty)*. Publish directory: `.` (repo root).
-4. Connect the domain: Netlify → Domain management → Add domain → `ninjink.com` (also add `www.ninjink.com`, redirecting to the apex). Then give Ariel the exact DNS records Netlify shows, so he can paste them into his registrar (or move nameservers to Netlify DNS). HTTPS is automatic once DNS resolves.
-5. Open the live site on a phone-size viewport and play level 1 to confirm it loads `levels.js` (the start screen should show 18 level buttons).
-6. After that, every push to `main` redeploys automatically. Adding levels = edit `levels.js` → verify with the solver → commit → push.
+- GitHub: `alipkies/ninjink` (private), branch `main`.
+- Netlify site **`ninjink`** (ninjink.netlify.app), custom domain `ninjink.com`. The site is **not linked to GitHub**
+  (this session could not reach the repo's deploy-key or webhook settings), so **a push does not redeploy**:
+  after pushing, run `python tools/deploy.py`. It uploads `index.html` + `levels.js` through Netlify's API.
+  The Netlify token is saved as a network secret on the cloud environment "Finance1" (the proxy adds it to
+  requests to api.netlify.com); in another environment the deploy gets 401: ask Ariel to save a new token.
+- DNS for ninjink.com lives at Ariel's registrar: apex `A` → `75.2.60.5`, `www` `CNAME` → `ninjink.netlify.app`.
+  HTTPS is issued by Netlify once those resolve (`POST /sites/{id}/ssl`; "bad dns" means not yet).
+- To make pushes deploy by themselves later: Netlify → ninjink → Project configuration → Build & deploy →
+  Link repository → GitHub → ninjink (build command empty, publish directory `.`).
 
 Ariel is not a developer. Explain steps in plain language, and give him exact copy-paste values for anything he has to do in a registrar or dashboard.
 
@@ -20,6 +24,7 @@ Ariel is not a developer. Explain steps in plain language, and give him exact co
 | `index.html` | The whole game: HTML, CSS and vanilla JS in one file. No dependencies except Google Fonts (Space Grotesk). |
 | `levels.js` | All levels. Loaded by `index.html` via `<script src="levels.js">` before the game script. It sets `window.NINJINK_LEVELS`. **This is the only file that changes when adding levels.** |
 | `tools/solve.py` | Playwright-based solver that proves each level can be finished with realistic, clumsy inputs. |
+| `tools/deploy.py` | Publishes the game to Netlify (run after each push). |
 
 ## Level format (`levels.js`)
 
@@ -90,7 +95,7 @@ Passing means "beatable by a slow, careful robot". It does not mean "comfortable
 3. Validate the shape: 22 rows × 16 chars, one P/S/D, and a solid border. The solver checks this too.
 4. Run `python tools/solve.py <new level numbers>`. Fix and re-run until all pass.
 5. Take a quick screenshot of each new level at 390×780 to eyeball it.
-6. Commit with the level names in the message, then push. Netlify redeploys in about a minute.
+6. Commit with the level names in the message, push, then run `python tools/deploy.py`.
 7. Tell Ariel the new level names and one-line tips.
 
 ## Ideas backlog (from market research, not started)
