@@ -10,8 +10,10 @@ Ninjink is a tiny-ninja browser platformer (momentum, wall jumps, gold, switch �
   after pushing, run `python tools/deploy.py`. It uploads `index.html` + `levels.js` through Netlify's API.
   The Netlify token is saved as a network secret on the cloud environment "Finance1" (the proxy adds it to
   requests to api.netlify.com); in another environment the deploy gets 401: ask Ariel to save a new token.
-- DNS for ninjink.com lives at Ariel's registrar: apex `A` → `75.2.60.5`, `www` `CNAME` → `ninjink.netlify.app`.
-  HTTPS is issued by Netlify once those resolve (`POST /sites/{id}/ssl`; "bad dns" means not yet).
+- DNS for ninjink.com is in Ariel's **Cloudflare** account (zone ninjink.com), both records DNS-only (grey cloud):
+  apex `A` → `75.2.60.5`, `www` `CNAME` → `ninjink.netlify.app`. The Cloudflare account token in "Finance1"
+  (`CLOUDFLARE_API_TOKEN`) has DNS Write on this zone only. Netlify's HTTPS certificate covers both names,
+  issued 2026-12-01, renews by itself; HTTP redirects to HTTPS.
 - To make pushes deploy by themselves later: Netlify → ninjink → Project configuration → Build & deploy →
   Link repository → GitHub → ninjink (build command empty, publish directory `.`).
 
