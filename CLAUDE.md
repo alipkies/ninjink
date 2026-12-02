@@ -14,6 +14,9 @@ Ninjink is a tiny-ninja browser platformer (momentum, wall jumps, gold, switch �
   apex `A` → `75.2.60.5`, `www` `CNAME` → `ninjink.netlify.app`. The Cloudflare account token in "Finance1"
   (`CLOUDFLARE_API_TOKEN`) has DNS Write on this zone only. Netlify's HTTPS certificate covers both names,
   issued 2026-12-01, renews by itself; HTTP redirects to HTTPS.
+- Analytics: **Cloudflare Web Analytics** (cookie-free), site tag `f0e650297725475cbeee5dfed26babf2`; its beacon
+  `<script>` is the last thing before `</body>` in `index.html`. Keep it when editing the page. Stats: Cloudflare
+  dashboard → Analytics & Logs → Web Analytics → ninjink.com.
 - To make pushes deploy by themselves later: Netlify → ninjink → Project configuration → Build & deploy →
   Link repository → GitHub → ninjink (build command empty, publish directory `.`).
 
@@ -23,7 +26,7 @@ Ariel is not a developer. Explain steps in plain language, and give him exact co
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole game: HTML, CSS and vanilla JS in one file. No dependencies except Google Fonts (Space Grotesk). |
+| `index.html` | The whole game: HTML, CSS and vanilla JS in one file. No dependencies except Google Fonts (Space Grotesk) and the Cloudflare Web Analytics beacon. |
 | `levels.js` | All levels. Loaded by `index.html` via `<script src="levels.js">` before the game script. It sets `window.NINJINK_LEVELS`. **This is the only file that changes when adding levels.** |
 | `tools/solve.py` | Playwright-based solver that proves each level can be finished with realistic, clumsy inputs. |
 | `tools/deploy.py` | Publishes the game to Netlify (run after each push). |
