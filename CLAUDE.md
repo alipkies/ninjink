@@ -42,7 +42,7 @@ Each level is `{n:'Name', t:seconds, tip:'hint shown at start', m:[22 rows]}`. E
 | `D` | exit door (exactly one) |
 | `$` | gold, +2 s on the timer |
 | `*` | mine (static, kills on touch) |
-| `6` `4` `8` `2` | drone starting right / left / up / down. Horizontal drones patrol ±3 tiles from their start; vertical drones bounce between solid tiles |
+| `6` `4` `8` `2` | drone starting right / left / up / down. Every drone flies straight until it hits a solid tile, then turns around, so a horizontal drone sweeps its whole row between walls (ledges, doors and fake walls don't stop it) |
 | `C` | chaser drone: flies toward the ninja when it has line of sight within 140 px |
 | `T` | rocket turret: fires a slow homing rocket every 2.6 s when it has line of sight within 170 px; rockets explode on walls |
 | `?` | fake wall: drawn as wall, not solid, fades when the ninja is close |
