@@ -48,7 +48,7 @@ Each level is `{n:'Name', t:seconds, tip:'hint shown at start', m:[22 rows]}`. E
 | `?` | fake wall: drawn as wall, not solid, fades when the ninja is close |
 | `!` | secret star; also renders as a fake wall tile (hide it behind `?`) |
 
-Order in the file = order in the game. **"The last door" must stay the final level**, so insert new levels before it. Progress is saved per index, so inserting before the finale is fine.
+Order in the file = order in the game. **Add new levels at the end, after "The last door" (level 23), and make each batch harder than the levels before it** (Ariel, 2026-12-02: "don't put them before the last door, add harder ones after that"). The 5 levels added on 2026-12-02 (18–22) went before it; leave them where they are. Progress is saved per index, so appending is always safe.
 
 Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `index.html` (`secretLine()` and the star toast). If you add more stars, update those strings to count stars from `levels.js`.
 
@@ -93,7 +93,7 @@ Passing means "beatable by a slow, careful robot". It does not mean "comfortable
 ## Workflow: "add 5 levels"
 
 1. Read the existing levels in `levels.js` to see the current curve.
-2. Design 5 levels following the rules. Insert them before "The last door".
+2. Design 5 levels following the rules, **harder than the current last level**, and append them at the end of the list (after "The last door").
 3. Validate the shape: 22 rows × 16 chars, one P/S/D, and a solid border. The solver checks this too.
 4. Run `python tools/solve.py <new level numbers>`. Fix and re-run until all pass.
 5. Take a quick screenshot of each new level at 390×780 to eyeball it.
