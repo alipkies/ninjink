@@ -60,6 +60,10 @@ canvas{display:block;width:100%;height:100%}
 .slider .origin{position:absolute;top:14px;bottom:14px;width:2px;margin-left:-1px;background:var(--ink);opacity:0}.slider.drag .origin{opacity:.5}
 .knob{position:absolute;top:7px;bottom:7px;left:50%;width:46px;margin-left:-23px;opacity:0;transition:transform .08s ease-out,opacity .15s;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;letter-spacing:.1em;transition:transform .14s ease-out;pointer-events:none}
 .slider.drag .knob{opacity:1}
+.pad2{display:none;flex-direction:column;gap:6px;padding:4px 12px 12px;width:100%;max-width:560px;margin:0 auto}
+.pad2 .sw{display:flex;gap:6px;justify-content:center;font-size:12px}.pad2 .sw button{font:700 12px "Space Grotesk",sans-serif;background:transparent;color:var(--ink);border:2px solid var(--ink);min-height:30px;padding:0 10px;cursor:pointer}.pad2 .sw button.on{background:var(--ink);color:var(--bg)}
+.pad2 .row{display:flex;gap:10px}.pad2 .row button{flex:1;min-height:104px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);font:700 22px "Space Grotesk",sans-serif;touch-action:none;cursor:pointer;line-height:1.15}
+.pad2 .row button small{display:block;font-size:11px;font-weight:500;opacity:.7}.pad2 .row button.on{background:var(--ink);color:var(--bg)}
 .hint{text-align:center;font-size:12px;color:#3d3c38;padding:0 10px 10px}
 @media (pointer:coarse){.pad{display:flex}.hint{display:none}}
 @media (max-width:380px){.logo small{display:none}.meta{gap:8px;font-size:13px}}
@@ -82,6 +86,8 @@ canvas{display:block;width:100%;height:100%}
   <div class="slider" id="sl" role="slider" aria-label="Run left or right" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="fill" id="sfill"></span><span class="mid"></span><span class="arr l">◀</span><span class="arr r">▶</span><span class="lbl">touch &amp; slide</span><span class="origin" id="sorig"></span><div class="knob" id="knob">‖</div></div>
   <button id="bj" class="jump" aria-label="Jump">JUMP</button>
 </div>
+<div class="pad2" id="pad2"><div class="sw"><span style="align-self:center">2-button test:</span><button id="m2a">A: ◀ ▶</button><button id="m2b">B: Turn + Jump</button></div>
+  <div class="row"><button id="b2l"></button><button id="b2r"></button></div></div>
 <div class="hint">← → run · Shift walk · Z / Space / ↑ jump (hold for higher, jump off walls) · R restart</div>
 <script src="levels.js"></script>
 <script>
@@ -325,6 +331,30 @@ hold('bj','j');
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sl.addEventListener(ev,end));
   addEventListener('resize',()=>{if(pid===null){ox=sl.clientWidth/2;draw(0,ox)}});requestAnimationFrame(()=>{ox=sl.clientWidth/2;draw(0,ox)});}
 document.addEventListener('contextmenu',e=>e.preventDefault());
+// ---- 2-button test pad: only with ?pad=2 in the address (the live game keeps the slider) ----
+if(new URLSearchParams(location.search).get('pad')==='2'){
+  $('pad').style.display='none';$('pad2').style.display='flex';
+  const bl=$('b2l'),br=$('b2r');let m2='a';try{m2=localStorage.getItem('kage-pad2')||'a'}catch(e){}
+  let downL=false,downR=false,first=0,dir2=1,going=false;
+  const label=()=>{if(m2==='a'){bl.innerHTML='◀<small>hold to run · both = jump</small>';br.innerHTML='▶<small>hold to run · both = jump</small>'}
+    else{bl.innerHTML='↺ TURN<small>tap to turn · hold to stop</small>';br.innerHTML='JUMP<small>first tap starts running</small>'}
+    $('m2a').classList.toggle('on',m2==='a');$('m2b').classList.toggle('on',m2==='b')};
+  const apply=()=>{bl.classList.toggle('on',downL);br.classList.toggle('on',downR);
+    if(m2==='a'){keys.j=downL&&downR;keys.ax=downL&&downR?first:downL?-1:downR?1:0}
+    else{keys.j=downR;keys.ax=going&&!downL?dir2:0}};
+  const press=(side,on)=>{if(side<0){if(on&&!downL&&!downR)first=-1;downL=on}else{if(on&&!downL&&!downR)first=1;downR=on}
+    if(m2==='b'&&on){if(side<0){if(going)dir2=-dir2}going=true}
+    apply()};
+  for(const [b,side] of [[bl,-1],[br,1]]){
+    b.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();try{b.setPointerCapture(e.pointerId)}catch(_){}press(side,true)});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{if(side<0?downL:downR)press(side,false)}))}
+  const setM=v=>{m2=v;try{localStorage.setItem('kage-pad2',v)}catch(e){}downL=downR=false;going=false;dir2=1;apply();label()};
+  $('m2a').onclick=()=>setM('a');$('m2b').onclick=()=>setM('b');
+  // B: stop auto-running whenever a level starts again (death, next level, menu)
+  let lastMode='';setInterval(()=>{if(mode!=='play'&&lastMode==='play'){going=false;dir2=1;apply()}lastMode=mode},50);
+  label();
+}
+
 
 // ---- layout + loop ----
 const stage=$('stage'),scr=$('screen');

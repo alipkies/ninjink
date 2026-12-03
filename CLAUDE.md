@@ -51,7 +51,7 @@ Each level is `{n:'Name', t:seconds, tip:'hint shown at start', m:[22 rows]}`. E
 | `?` | fake wall: drawn as wall, not solid, fades when the ninja is close |
 | `!` | secret star; also renders as a fake wall tile (hide it behind `?`) |
 
-Order in the file = order in the game. **Add new levels at the end, after "The last door" (level 23), and make each batch harder than the levels before it** (Ariel, 2026-12-02: "don't put them before the last door, add harder ones after that"). The 5 levels added on 2026-12-02 (18–22) went before it; leave them where they are. Progress is saved per index, so appending is always safe.
+Order in the file = order in the game. **Add new levels at the end, after "The last door" (level 23), and make each batch harder than the levels before it** (Ariel, 2026-12-02: "don't put them before the last door, add harder ones after that"). Levels 24–28 (Wall run, Updraft, Two hunters, Gauntlet, Last light; 2026-12-03) are the first harder batch; the next batch should be harder than "Last light". The 5 levels added on 2026-12-02 (18–22) went before it; leave them where they are. Progress is saved per index, so appending is always safe.
 
 Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `index.html` (`secretLine()` and the star toast). If you add more stars, update those strings to count stars from `levels.js`.
 
@@ -63,6 +63,11 @@ Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `
 - Relaxed mode was removed at Ariel's request: `const EZ=false` remains in the code with dead branches, which is harmless.
 - Controls:
   - Phone: a **floating-center throttle slider**. Where the thumb lands is "stop"; it has stepped speeds (walk/run) with a 16 px dead zone and hysteresis, plus a big JUMP button. Ariel has a heavy touch; this scheme was tuned for him, so keep it.
+  - **2-button test pad** (2026-12-03, for Ariel to try): only with `?pad=2` in the address (https://ninjink.com/?pad=2);
+    the normal page keeps the slider. A switch above the buttons picks **A: ◀ ▶** (hold one to run, press both to
+    jump, the first one pressed keeps the direction) or **B: Turn + Jump** (auto-run after the first tap; tap TURN
+    to turn around, hold it to stand still). The choice is saved in `localStorage` key `kage-pad2`. If he picks one,
+    make it a real option (or the default) instead of the URL flag.
   - Keyboard: arrows/A-D to run, Shift to walk, Z/Space/↑ to jump (hold for higher), R to restart, Esc for the menu.
 - Saves use `localStorage` key **`kage`** (the old name, kept so saves survive). The store has `v:2` and holds `done[]`, `next`, `stars{}` and `goldNinja`.
 - Easter eggs: the Konami code or tapping the logo 7× toggles a golden ninja; idling 6 s makes him meditate with "z"s; collecting all 3 stars turns the scarf gold; death-count milestone messages appear at 25/50/100/250.
