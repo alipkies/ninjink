@@ -71,8 +71,8 @@ Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `
     The choice is saved in `localStorage` key `kage-pad2k`. `?pad=2` shows the pad on a computer for testing.
     The old slider (`#pad`, `.slider`) is still in the code but always hidden.
   - **Test changes off the live site first** (Ariel, 2026-12-03, "you're publishing it to a test, right? Not live"):
-    publish experiments to a Netlify preview copy (a draft deploy: its own `…--ninjink.netlify.app` address that
-    never touches ninjink.com) and only publish to ninjink.com when he says so.
+    publish experiments with `python tools/deploy.py --draft` (a Netlify draft deploy: its own
+    `…--ninjink.netlify.app` address that never touches ninjink.com) and only publish to ninjink.com when he says so.
   - Keyboard: arrows/A-D to run, Shift to walk, Z/Space/↑ to jump (hold for higher), R to restart, Esc for the menu.
 - Saves use `localStorage` key **`kage`** (the old name, kept so saves survive). The store has `v:2` and holds `done[]`, `next`, `stars{}` and `goldNinja`.
 - Easter eggs: the Konami code or tapping the logo 7× toggles a golden ninja; idling 6 s makes him meditate with "z"s; collecting all 3 stars turns the scarf gold; death-count milestone messages appear at 25/50/100/250.

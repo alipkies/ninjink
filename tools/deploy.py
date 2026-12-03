@@ -5,6 +5,9 @@ The site is not linked to GitHub, so a push does not redeploy it: run this
 after pushing. It needs a Netlify token. In a Claude cloud session the
 network proxy adds it to requests to api.netlify.com; elsewhere set
 NETLIFY_TOKEN.
+
+  python tools/deploy.py           publish to ninjink.com
+  python tools/deploy.py --draft   preview copy only (own address, ninjink.com unchanged)
 """
 import hashlib, json, os, pathlib, subprocess, sys, time, urllib.request
 
@@ -26,9 +29,10 @@ def call(method, path, body=None, ctype="application/json"):
 
 commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
                         capture_output=True, text=True).stdout.strip() or "local"
+DRAFT = "--draft" in sys.argv
 data = {f: (ROOT / f).read_bytes() for f in FILES}
 digests = {"/" + f: hashlib.sha1(b).hexdigest() for f, b in data.items()}
-d = call("POST", f"/sites/{SITE}/deploys", json.dumps({"files": digests, "title": f"GitHub {commit}"}).encode())
+d = call("POST", f"/sites/{SITE}/deploys", json.dumps({"files": digests, "title": f"{'TEST ' if DRAFT else ''}GitHub {commit}", "draft": DRAFT}).encode())
 for sha in d.get("required", []):
     f = next(f for f in FILES if digests["/" + f] == sha)
     call("PUT", f"/deploys/{d['id']}/files/{f}", data[f], "application/octet-stream")
@@ -36,5 +40,5 @@ for _ in range(30):
     d = call("GET", f"/deploys/{d['id']}")
     if d["state"] in ("ready", "error"): break
     time.sleep(2)
-print(f"{d['state']}: {commit} -> https://ninjink.com (preview {d.get('deploy_ssl_url')})")
+print(f"{d['state']}: {commit} -> " + (f"TEST ONLY {d.get('deploy_ssl_url')} (ninjink.com unchanged)" if DRAFT else f"https://ninjink.com (preview {d.get('deploy_ssl_url')})"))
 sys.exit(0 if d["state"] == "ready" else 1)
