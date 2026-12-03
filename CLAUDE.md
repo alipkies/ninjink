@@ -30,6 +30,49 @@ Ariel is not a developer. Explain steps in plain language, and give him exact co
 | `levels.js` | All levels. Loaded by `index.html` via `<script src="levels.js">` before the game script. It sets `window.NINJINK_LEVELS`. **This is the only file that changes when adding levels.** |
 | `tools/solve.py` | Playwright-based solver that proves each level can be finished with realistic, clumsy inputs. |
 | `tools/deploy.py` | Publishes the game to Netlify (run after each push). |
+| `api/worker.js`, `api/schema.sql` | The leaderboard server (Cloudflare Worker `ninjink-api` + D1 database `ninjink`). |
+| `api/floors.json` | Each level's fastest believable time in ms, keyed by the level's fingerprint (written by `solve.py --floors`). |
+| `tools/api_deploy.py` | Publishes the leaderboard server; works out floors for new or changed levels first. |
+
+## Leaderboards (stage 1, built 2026-12-03)
+
+**Status:** the server is live; the game with leaderboards is on a draft only (2026-12-03), ninjink.com
+waits for Ariel's go (`python tools/deploy.py`).
+
+Ariel's plan: stage 1 = pick a username, saved in the browser like progress (no email, no Google);
+stage 2 (not started) = "to keep your username on another device, add your email or Google", which
+will need a privacy page, Google sign-in set up by Ariel, and an email sender.
+
+- Server: **https://ninjink-api.lipkies.workers.dev**, Worker `ninjink-api` + D1 database `ninjink`
+  (id `50b9c8a3-a6b0-4707-ab63-b2088b401dcc`) in Ariel's Cloudflare account. Publish with
+  `python tools/api_deploy.py` (needs `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`, both in "Finance1").
+  This container cannot open `*.workers.dev`: check through the Cloudflare API, or test locally (below).
+- Endpoints: `POST /v1/register {name}` → `{name,key}`; `POST /v1/score {level,ms,allGold}` with header
+  `x-ninjink-key`; `GET /v1/level/<fingerprint>`; `GET /v1/overall?levels=<all fingerprints>`.
+- In the game: after each clear the card shows the level's **Fastest** and **All gold** boards (top 10 +
+  your rank). A player without a name gets a "pick a username" box once ("Not now" hides it; a "Join the
+  leaderboard" link stays). Joining posts every local best saved so far. The title screen's **Leaderboard**
+  button shows the overall board: total time over all levels, only for players with a time on every level.
+- Browser storage (key `kage`): `user {name,key}` (the key is the only proof of the name; the server keeps its
+  SHA-256), `best {fingerprint: {f, g}}` (fastest, all-gold), `skipName`. The time is the game's own play
+  clock (`runT`, physics time, reset on each load/restart).
+- A board belongs to a level's **fingerprint** (FNV-1a of its map rows), not its number: editing a map starts
+  that level's board fresh, and moving a level keeps its board.
+- Names: 3–16 letters (English or Hebrew), digits or `_`; unique ignoring case; rude words blocked in
+  `nameProblem` (worker.js: `BLOCK` anywhere in the name, `WORDS` only as a word of their own, so "Dickens"
+  passes); "admin", "ninjink" etc. reserved. At most 20 new names per IP per day.
+- Too-fast times: a time below the level's floor (50% of the solver's clumsy time, at least 0.5 s) gets 422 and
+  the card says "This time was not accepted". **After adding or changing levels, run `python tools/api_deploy.py`**
+  so the new levels get floors (it runs the solver on just those levels).
+- Removing a name or a time (ask Ariel first; it can't be undone). Cloudflare dashboard → Storage & databases →
+  D1 → ninjink → Console, or the API's `/d1/database/<id>/query`:
+  - a whole player: `DELETE FROM scores WHERE user_id = (SELECT id FROM users WHERE name_lc = 'badname'); DELETE FROM users WHERE name_lc = 'badname';`
+    (their browser is asked for a new name next time it posts)
+  - one level's time: add `AND level = '<fingerprint>'` to the first DELETE
+  - rename: `UPDATE users SET name = 'NewName', name_lc = 'newname' WHERE name_lc = 'oldname';`
+- Local testing: `npx wrangler dev --local` with a `wrangler.toml` that binds a local D1 as `DB` and runs
+  `api/schema.sql`, then open the game with `?api=http://127.0.0.1:8787` (only 127.0.0.1/localhost are accepted).
+  A draft deploy of the game talks to the **live** server, so test names and times land on the real boards.
 
 ## Level format (`levels.js`)
 
@@ -110,7 +153,8 @@ Passing means "beatable by a slow, careful robot". It does not mean "comfortable
 3. Validate the shape: 22 rows × 16 chars, one P/S/D, and a solid border. The solver checks this too.
 4. Run `python tools/solve.py <new level numbers>`. Fix and re-run until all pass.
 5. Take a quick screenshot of each new level at 390×780 to eyeball it.
-6. Commit with the level names in the message, push, then run `python tools/deploy.py`.
+6. Commit with the level names in the message, push, then run `python tools/deploy.py` and `python tools/api_deploy.py`
+   (the second gives the new levels their leaderboard floors).
 7. Tell Ariel the new level names and one-line tips.
 
 ## Ideas backlog (from market research, not started)
