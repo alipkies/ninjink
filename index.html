@@ -90,7 +90,7 @@ canvas{display:block;width:100%;height:100%}
   <div class="slider" id="sl" role="slider" aria-label="Run left or right" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="fill" id="sfill"></span><span class="mid"></span><span class="arr l">◀</span><span class="arr r">▶</span><span class="lbl">touch &amp; slide</span><span class="origin" id="sorig"></span><div class="knob" id="knob">‖</div></div>
   <button id="bj" class="jump" aria-label="Jump">JUMP</button>
 </div>
-<div class="pad2" id="pad2"><div class="sw"><span style="align-self:center">Keys test:</span><button id="mfix">Fixed ◀ ▶</button><button id="mflo">Floating</button></div>
+<div class="pad2" id="pad2"><div class="sw"><span style="align-self:center">Controls:</span><button id="mfix">Fixed ◀ ▶</button><button id="mflo">Floating</button></div>
   <div class="row"><div class="dpad" id="dp"><span id="dl">◀</span><span id="dr">▶</span><i class="dot" id="dd"></i></div><button class="jb" id="j2">JUMP</button></div></div>
 <div class="hint">← → run · Shift walk · Z / Space / ↑ jump (hold for higher, jump off walls) · R restart</div>
 <script src="levels.js"></script>
@@ -335,9 +335,9 @@ hold('bj','j');
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sl.addEventListener(ev,end));
   addEventListener('resize',()=>{if(pid===null){ox=sl.clientWidth/2;draw(0,ox)}});requestAnimationFrame(()=>{ox=sl.clientWidth/2;draw(0,ox)});}
 document.addEventListener('contextmenu',e=>e.preventDefault());
-// ---- keys test pad: only with ?pad=2 in the address (the live game keeps the slider) ----
+// ---- touch keys pad: phones and tablets (pointer:coarse), or ?pad=2 to try it on a computer; the old slider stays hidden ----
 // Copies a keyboard: run is on/off at full speed, rocking the thumb across the middle turns at once, JUMP is held for height.
-if(new URLSearchParams(location.search).get('pad')==='2'){
+if(matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).get('pad')==='2'){
   $('pad').style.display='none';$('pad2').style.display='flex';
   const dp=$('dp'),dl=$('dl'),dr=$('dr'),dd=$('dd'),jb=$('j2');let mode2='fix';try{mode2=localStorage.getItem('kage-pad2k')||'fix'}catch(e){}
   const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};

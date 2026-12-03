@@ -62,15 +62,17 @@ Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `
 - Jump reach: full held jump ≈ 54 px (4.5 tiles). **Comfortable step = 36 px (3 tiles).** 48 px is possible but demanding.
 - Relaxed mode was removed at Ariel's request: `const EZ=false` remains in the code with dead branches, which is harmless.
 - Controls:
-  - Phone: a **floating-center throttle slider**. Where the thumb lands is "stop"; it has stepped speeds (walk/run) with a 16 px dead zone and hysteresis, plus a big JUMP button. Ariel has a heavy touch; this scheme was tuned for him, so keep it.
-  - **Keys test pad** (2026-12-03, for Ariel to try): only with `?pad=2` in the address (https://ninjink.com/?pad=2);
-    the normal page keeps the slider. Ariel rejected the slider and two 2-button layouts (A: ◀▶ both = jump;
-    B: auto-run + Turn/Jump): he wants the **keyboard feel**. So the test copies a keyboard: a ◀|▶ pad that is on/off
-    at full speed (no dead zone, no walk step), rocking the thumb across the middle turns at once, a held JUMP button,
-    and an 8–12 ms vibration on presses (Android only). Switch above it: **Fixed** (left half ◀, right half ▶, 5 px
-    hysteresis at the middle) or **Floating** (the touch point is the middle; 10 px either way = full run; the
-    middle follows the thumb so a reversal takes ~26 px). Choice saved in `localStorage` key `kage-pad2k`. When he
-    settles on one, make it the phone default instead of the URL flag.
+  - Phones and tablets (`pointer:coarse`), live since 2026-12-03: a **keyboard-style touch pad** (Ariel: he wants the
+    keyboard feel; the old slider and two 2-button layouts were rejected). A ◀|▶ pad that is on/off at full speed
+    (no dead zone, no walk step), rocking the thumb across the middle turns at once, a held JUMP button, and an
+    8–12 ms vibration on presses (Android only). A "Controls:" switch above it picks **Fixed** (the default; left
+    half ◀, right half ▶, 5 px hysteresis at the middle; Ariel: "Fixed is great on my tablet") or **Floating** (the
+    touch point is the middle; 10 px either way = full run; the middle follows the thumb so a reversal takes ~26 px).
+    The choice is saved in `localStorage` key `kage-pad2k`. `?pad=2` shows the pad on a computer for testing.
+    The old slider (`#pad`, `.slider`) is still in the code but always hidden.
+  - **Test changes off the live site first** (Ariel, 2026-12-03, "you're publishing it to a test, right? Not live"):
+    publish experiments to a Netlify preview copy (a draft deploy: its own `…--ninjink.netlify.app` address that
+    never touches ninjink.com) and only publish to ninjink.com when he says so.
   - Keyboard: arrows/A-D to run, Shift to walk, Z/Space/↑ to jump (hold for higher), R to restart, Esc for the menu.
 - Saves use `localStorage` key **`kage`** (the old name, kept so saves survive). The store has `v:2` and holds `done[]`, `next`, `stars{}` and `goldNinja`.
 - Easter eggs: the Konami code or tapping the logo 7× toggles a golden ninja; idling 6 s makes him meditate with "z"s; collecting all 3 stars turns the scarf gold; death-count milestone messages appear at 25/50/100/250.
