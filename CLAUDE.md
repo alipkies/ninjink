@@ -63,11 +63,14 @@ Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `
 - Relaxed mode was removed at Ariel's request: `const EZ=false` remains in the code with dead branches, which is harmless.
 - Controls:
   - Phone: a **floating-center throttle slider**. Where the thumb lands is "stop"; it has stepped speeds (walk/run) with a 16 px dead zone and hysteresis, plus a big JUMP button. Ariel has a heavy touch; this scheme was tuned for him, so keep it.
-  - **2-button test pad** (2026-12-03, for Ariel to try): only with `?pad=2` in the address (https://ninjink.com/?pad=2);
-    the normal page keeps the slider. A switch above the buttons picks **A: ◀ ▶** (hold one to run, press both to
-    jump, the first one pressed keeps the direction) or **B: Turn + Jump** (auto-run after the first tap; tap TURN
-    to turn around, hold it to stand still). The choice is saved in `localStorage` key `kage-pad2`. If he picks one,
-    make it a real option (or the default) instead of the URL flag.
+  - **Keys test pad** (2026-12-03, for Ariel to try): only with `?pad=2` in the address (https://ninjink.com/?pad=2);
+    the normal page keeps the slider. Ariel rejected the slider and two 2-button layouts (A: ◀▶ both = jump;
+    B: auto-run + Turn/Jump): he wants the **keyboard feel**. So the test copies a keyboard: a ◀|▶ pad that is on/off
+    at full speed (no dead zone, no walk step), rocking the thumb across the middle turns at once, a held JUMP button,
+    and an 8–12 ms vibration on presses (Android only). Switch above it: **Fixed** (left half ◀, right half ▶, 5 px
+    hysteresis at the middle) or **Floating** (the touch point is the middle; 10 px either way = full run; the
+    middle follows the thumb so a reversal takes ~26 px). Choice saved in `localStorage` key `kage-pad2k`. When he
+    settles on one, make it the phone default instead of the URL flag.
   - Keyboard: arrows/A-D to run, Shift to walk, Z/Space/↑ to jump (hold for higher), R to restart, Esc for the menu.
 - Saves use `localStorage` key **`kage`** (the old name, kept so saves survive). The store has `v:2` and holds `done[]`, `next`, `stars{}` and `goldNinja`.
 - Easter eggs: the Konami code or tapping the logo 7× toggles a golden ninja; idling 6 s makes him meditate with "z"s; collecting all 3 stars turns the scarf gold; death-count milestone messages appear at 25/50/100/250.
