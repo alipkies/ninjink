@@ -12,8 +12,12 @@ keyed by the level's fingerprint. When a level is new or its map changed, this s
 the solver for just those levels first (tools/solve.py --floors), so run it again after
 every change to levels.js: a changed level gets a fresh board (old times stay in the
 database under the old fingerprint and stop showing).
+
+Stage 2 settings: api/settings.json holds the public ones (Google client id, the From address).
+The secrets stay on the Worker across uploads: PEPPER (made here once, never printed; changing it
+would break every kept name) and RESEND_API_KEY (put there by tools/email_setup.py).
 """
-import json, os, pathlib, subprocess, sys, urllib.request, uuid
+import json, os, pathlib, secrets, subprocess, sys, urllib.request, uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NAME, DB_NAME = "ninjink-api", "ninjink"
@@ -72,9 +76,15 @@ if db:
 # 3. The Worker, with the database bound as DB and the floors as FLOORS.
 if CHECK:
     sys.exit("Check only: nothing changed.")
-meta = {"main_module": "worker.js", "compatibility_date": "2026-11-01",
-        "bindings": [{"type": "d1", "name": "DB", "id": db["uuid"]},
-                     {"type": "plain_text", "name": "FLOORS", "text": json.dumps(live, separators=(",", ":"))}]}
+settings = json.loads((ROOT / "api" / "settings.json").read_text())
+binds = [{"type": "d1", "name": "DB", "id": db["uuid"]},
+         {"type": "plain_text", "name": "FLOORS", "text": json.dumps(live, separators=(",", ":"))}]
+if settings.get("google_client_id"):
+    binds.append({"type": "plain_text", "name": "GOOGLE_CLIENT_ID", "text": settings["google_client_id"]})
+if settings.get("mail_from"):
+    binds.append({"type": "plain_text", "name": "MAIL_FROM", "text": settings["mail_from"]})
+meta = {"main_module": "worker.js", "compatibility_date": "2026-11-01", "bindings": binds,
+        "keep_bindings": ["secret_text"]}   # PEPPER and RESEND_API_KEY stay as they are
 b = uuid.uuid4().hex
 parts = [("metadata", "blob", "application/json", json.dumps(meta).encode()),
          ("worker.js", "worker.js", "application/javascript+module", (ROOT / "api" / "worker.js").read_bytes())]
@@ -82,6 +92,15 @@ body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{n}"; filename=
                 + data + b"\r\n" for n, fn, ct, data in parts) + f"--{b}--\r\n".encode()
 res = call("PUT", f"/workers/scripts/{NAME}", body, f"multipart/form-data; boundary={b}")
 print(f"Worker {NAME} uploaded (etag {res.get('etag', '?')[:12]}).")
+# A name made by the old Worker between the schema step and the upload gets its key copied too.
+call("POST", f"/d1/database/{db['uuid']}/query",
+     {"sql": "INSERT OR IGNORE INTO keys (key_hash, user_id, created) SELECT key_hash, id, created FROM users"})
+have = {x["name"] for x in call("GET", f"/workers/scripts/{NAME}/secrets")}
+if "PEPPER" not in have:
+    call("PUT", f"/workers/scripts/{NAME}/secrets", {"name": "PEPPER", "text": secrets.token_hex(32), "type": "secret_text"})
+    print("Made the PEPPER secret (once; it must never change).")
+print("Google sign-in: " + ("on" if settings.get("google_client_id") else "off (no client id in api/settings.json)")
+      + "; email codes: " + ("on" if "RESEND_API_KEY" in have else "off (run tools/email_setup.py)"))
 call("POST", f"/workers/scripts/{NAME}/subdomain", {"enabled": True, "previews_enabled": False})
 sub = call("GET", "/workers/subdomain")["subdomain"]
 print(f"Live at https://{NAME}.{sub}.workers.dev")

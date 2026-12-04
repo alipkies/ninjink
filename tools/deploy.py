@@ -7,13 +7,14 @@ network proxy adds it to requests to api.netlify.com; elsewhere set
 NETLIFY_TOKEN.
 
   python tools/deploy.py           publish to ninjink.com
-  python tools/deploy.py --draft   preview copy only (own address, ninjink.com unchanged)
+  python tools/deploy.py --draft   test copy only, always at https://test--ninjink.netlify.app
+                                   (ninjink.com unchanged; Google sign-in allows this address)
 """
 import hashlib, json, os, pathlib, subprocess, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "ninjink.netlify.app"
-FILES = ["index.html", "levels.js"]
+FILES = ["index.html", "levels.js", "privacy.html"]
 API = "https://api.netlify.com/api/v1"
 TOKEN = os.environ.get("NETLIFY_TOKEN", "proxy-injected")
 
@@ -32,7 +33,7 @@ commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"]
 DRAFT = "--draft" in sys.argv
 data = {f: (ROOT / f).read_bytes() for f in FILES}
 digests = {"/" + f: hashlib.sha1(b).hexdigest() for f, b in data.items()}
-d = call("POST", f"/sites/{SITE}/deploys", json.dumps({"files": digests, "title": f"{'TEST ' if DRAFT else ''}GitHub {commit}", "draft": DRAFT}).encode())
+d = call("POST", f"/sites/{SITE}/deploys", json.dumps({"files": digests, "title": f"{'TEST ' if DRAFT else ''}GitHub {commit}", "draft": DRAFT, **({"branch": "test"} if DRAFT else {})}).encode())
 for sha in d.get("required", []):
     f = next(f for f in FILES if digests["/" + f] == sha)
     call("PUT", f"/deploys/{d['id']}/files/{f}", data[f], "application/octet-stream")

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ninjink privacy</title>
+<meta name="description" content="What Ninjink keeps about you, why, and how to delete it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#b8b7ae;--ink:#141413;--pane:#d9d8d0;--soft:#3d3c38}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Space Grotesk",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 16px 48px}
+.card{background:var(--pane);box-shadow:0 0 0 3px var(--ink),8px 8px 0 3px rgba(0,0,0,.2);padding:22px 20px}
+h1{font-size:34px;line-height:1;letter-spacing:-.03em;margin:0 0 4px}
+h2{font-size:19px;letter-spacing:-.01em;margin:26px 0 6px}
+p,li{margin:0 0 10px}
+ul{padding-left:20px;margin:0 0 10px}
+.date{color:var(--soft);font-size:14px;margin-bottom:18px}
+.short{box-shadow:inset 0 0 0 2px var(--ink);padding:12px 14px;margin:0 0 6px}
+.short p:last-child{margin:0}
+a{color:var(--ink)}
+.back{display:inline-block;margin-bottom:16px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Back to the game</a>
+<div class="card">
+<h1>Privacy</h1>
+<div class="date">Ninjink · last updated 4 December 2026</div>
+
+<div class="short">
+<p><b>In short:</b> you can play without giving us anything. If you pick a username, it and your times are
+public. If you keep your name with an email or Google account, we store a scrambled fingerprint of it, not
+the address. No ads, no tracking cookies, nothing sold. You can delete your name and times at any time.</p>
+</div>
+
+<h2>On your device</h2>
+<p>The game saves your progress, best times, settings and (if you pick one) your username in your browser's
+storage. That stays on your device. Clearing this site's data removes it.</p>
+
+<h2>Leaderboards (only if you pick a username)</h2>
+<ul>
+<li>We keep your username, your best time on each level and the date. <b>Usernames and times are public</b>:
+anyone can see them on the leaderboards. Don't use your real name.</li>
+<li>Your browser gets a secret key that proves the username is yours. We keep only a scrambled version of the key.</li>
+<li>Times that are impossibly fast are refused. Rude usernames are blocked, and we may remove a username or time
+that breaks the rules.</li>
+</ul>
+
+<h2>Keeping your name (only if you choose to)</h2>
+<p>To use your name on another phone or computer, you can keep it with an email address or a Google account.</p>
+<ul>
+<li><b>Email:</b> we use the address only to send you a 6-digit code. We store a scrambled fingerprint of the
+address, not the address itself, so we can't email you anything else. The code email is sent through our
+email service, Resend, which keeps a short log of the emails it sends.</li>
+<li><b>Google:</b> the "Continue with Google" button comes from Google, which loads its script only on the
+Account and Sign in screens. Google tells us an ID for your account; we store a scrambled fingerprint of that
+ID. We don't keep your Google name, photo or email address, and we never see your password.</li>
+</ul>
+
+<h2>Spam brakes</h2>
+<p>To stop someone creating thousands of names or codes, we count requests per connection each day. The count
+uses a scrambled version of your IP address that changes every day, and it is deleted after two days.</p>
+
+<h2>Visit counts</h2>
+<p>We use Cloudflare Web Analytics to count visits. It uses no cookies and doesn't build a profile of you.</p>
+
+<h2>Who handles the data</h2>
+<ul>
+<li><b>Netlify</b> hosts the game's pages.</li>
+<li><b>Cloudflare</b> runs the leaderboard server and its database, and counts visits.</li>
+<li><b>Resend</b> sends the code emails (only if you use email).</li>
+<li><b>Google</b> handles "Continue with Google" (only if you use it).</li>
+</ul>
+<p>Like any website, these services see your IP address when your device connects to them.</p>
+
+<h2>Deleting your name and times</h2>
+<p>In the game: title screen → <b>Account</b> (or <b>Keep your name</b>) next to your name → <b>Delete my name</b>. That removes your username, every time
+posted with it, your email or Google link and every device's key, straight away. You can also email
+<a href="mailto:hello@ninjink.com">hello@ninjink.com</a> and we'll do it for you.</p>
+<p>"Sign out" only removes the name from that device. "Remove" next to Email or Google removes that link only.</p>
+
+<h2>Children</h2>
+<p>If you're under 13, ask a parent before adding an email or Google account. You can play and use the
+leaderboards without one.</p>
+
+<h2>Questions</h2>
+<p>Email <a href="mailto:hello@ninjink.com">hello@ninjink.com</a>. If this page changes, the date at the top changes too.</p>
+</div>
+</main>
+</body>
+</html>

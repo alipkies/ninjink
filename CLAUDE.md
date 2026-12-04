@@ -33,15 +33,20 @@ Ariel is not a developer. Explain steps in plain language, and give him exact co
 | `api/worker.js`, `api/schema.sql` | The leaderboard server (Cloudflare Worker `ninjink-api` + D1 database `ninjink`). |
 | `api/floors.json` | Each level's fastest believable time in ms, keyed by the level's fingerprint (written by `solve.py --floors`). |
 | `tools/api_deploy.py` | Publishes the leaderboard server; works out floors for new or changed levels first. |
+| `api/settings.json` | The server's public settings: Google client id (empty = Google sign-in off), the From address. |
+| `tools/email_setup.py` | Switches on email codes: Resend domain + DNS records + a send-only key put straight into the Worker. |
+| `privacy.html` | The privacy page (linked from the join box, Account and Sign in). Published with the game. |
 
-## Leaderboards (stage 1, built 2026-12-03)
+## Leaderboards (stage 1 built 2026-12-03, stage 2 built 2026-12-04)
 
-**Status:** the server is live; the game with leaderboards is on a draft only (2026-12-03), ninjink.com
-waits for Ariel's go (`python tools/deploy.py`).
+**Status:** the server is live; the game with leaderboards is on the test address only
+(https://test--ninjink.netlify.app); ninjink.com waits for Ariel's go (`python tools/deploy.py`).
+Stage 2's sign-in methods are off until Ariel's setup: Google needs his OAuth client id in `api/settings.json`
+(then `python tools/api_deploy.py`); email needs his Resend account key as a network secret for
+api.resend.com (then `python tools/email_setup.py`). With both off, the screens say "coming soon".
 
 Ariel's plan: stage 1 = pick a username, saved in the browser like progress (no email, no Google);
-stage 2 (not started) = "to keep your username on another device, add your email or Google", which
-will need a privacy page, Google sign-in set up by Ariel, and an email sender.
+stage 2 = "if you want to save your username and be able to access it, put your email or Google in".
 
 - Server: **https://ninjink-api.lipkies.workers.dev**, Worker `ninjink-api` + D1 database `ninjink`
   (id `50b9c8a3-a6b0-4707-ab63-b2088b401dcc`) in Ariel's Cloudflare account. Publish with
@@ -49,6 +54,19 @@ will need a privacy page, Google sign-in set up by Ariel, and an email sender.
   This container cannot open `*.workers.dev`: check through the Cloudflare API, or test locally (below).
 - Endpoints: `POST /v1/register {name}` → `{name,key}`; `POST /v1/score {level,ms,allGold}` with header
   `x-ninjink-key`; `GET /v1/level/<fingerprint>`; `GET /v1/overall?levels=<all fingerprints>`.
+  Stage 2: `GET /v1` (which sign-ins are on), `GET /v1/me`, `POST /v1/email/send {email,purpose}`,
+  `POST /v1/email/verify {email,code,purpose}`, `POST /v1/google {credential,purpose}` (purpose `keep` with the
+  key, or `signin`: returns a new key for this device + the name's best times), `POST /v1/unlink {kind}`,
+  `POST /v1/signout`, `POST /v1/forget` (deletes the name, its times, logins and keys).
+- Stage 2 storage: `keys` (one row per device signed in to a name), `logins` (kind `email`/`google`, ref =
+  HMAC(PEPPER, …): the address or Google id itself is never stored), `email_codes` (hash of the 6-digit code,
+  10 minutes, 5 tries). **PEPPER is a Worker secret made once by api_deploy.py; changing it breaks every kept
+  name.** Uploads keep secrets (`keep_bindings`). Spam brakes in `reg_count` use a daily hash of the IP.
+- Stage 2 in the game: title screen "Playing as X · Keep your name / Account" → Account (Google button + email
+  code, Remove, Sign out, Delete my name); "Have a name already? Sign in" → Sign in (restores the name, best
+  times and the levels done). Google's script loads only on those two screens (privacy.html says so).
+  Local tests: `EMAIL_TEST = "1"` returns the code in the response and `GOOGLE_CERTS_URL` points at test keys,
+  both only when the request is to 127.0.0.1/localhost.
 - In the game: after each clear the card shows the level's **Fastest** and **All gold** boards (top 10 +
   your rank). A player without a name gets a "pick a username" box once ("Not now" hides it; a "Join the
   leaderboard" link stays). Joining posts every local best saved so far. The title screen's **Leaderboard**
@@ -73,6 +91,8 @@ will need a privacy page, Google sign-in set up by Ariel, and an email sender.
 - Local testing: `npx wrangler dev --local` with a `wrangler.toml` that binds a local D1 as `DB` and runs
   `api/schema.sql`, then open the game with `?api=http://127.0.0.1:8787` (only 127.0.0.1/localhost are accepted).
   A draft deploy of the game talks to the **live** server, so test names and times land on the real boards.
+- Google OAuth client (Ariel's Google Cloud project): Web application; Authorized JavaScript origins
+  `https://ninjink.com`, `https://www.ninjink.com`, `https://test--ninjink.netlify.app`. The client id is public.
 
 ## Level format (`levels.js`)
 
@@ -114,8 +134,8 @@ Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `
     The choice is saved in `localStorage` key `kage-pad2k`. `?pad=2` shows the pad on a computer for testing.
     The old slider (`#pad`, `.slider`) is still in the code but always hidden.
   - **Test changes off the live site first** (Ariel, 2026-12-03, "you're publishing it to a test, right? Not live"):
-    publish experiments with `python tools/deploy.py --draft` (a Netlify draft deploy: its own
-    `…--ninjink.netlify.app` address that never touches ninjink.com) and only publish to ninjink.com when he says so.
+    publish experiments with `python tools/deploy.py --draft` (a Netlify draft deploy, always at
+    https://test--ninjink.netlify.app, never touches ninjink.com) and only publish to ninjink.com when he says so.
   - Keyboard: arrows/A-D to run, Shift to walk, Z/Space/↑ to jump (hold for higher), R to restart, Esc for the menu.
 - Saves use `localStorage` key **`kage`** (the old name, kept so saves survive). The store has `v:2` and holds `done[]`, `next`, `stars{}` and `goldNinja`.
 - Easter eggs: the Konami code or tapping the logo 7× toggles a golden ninja; idling 6 s makes him meditate with "z"s; collecting all 3 stars turns the scarf gold; death-count milestone messages appear at 25/50/100/250.
