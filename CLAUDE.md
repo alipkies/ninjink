@@ -83,9 +83,14 @@ stage 2 = "if you want to save your username and be able to access it, put your 
   and **All levels** (total time over all levels, only for players with a time on every level). Opened mid-level
   it pauses the level (mode `board`, the clock and the ninja freeze); **Resume** / Esc / L carry on from the same
   spot (`closeBoard`). Opened from a clear card, **Back** returns to that card without posting the time again.
-- The title's small board (`miniBoard`, `fitTitle`): the top 3 on the level Continue starts. A short screen
-  (phones) gets, in order, one line ("Level 1 record: name 0.60s"), a 7-column level grid, then no small board,
-  whichever fits first; the title never runs under the controls (`.ov` scrolls as a last resort).
+- The title's small board (`miniBoard`): the top 3 on the level Continue starts, or one line ("Level 1 record:
+  name 0.60s") when the top 3 doesn't fit.
+- Short screens (phones), `fitOverlay`: before a level starts (the title, Account, Sign in, the board opened from the
+  title) the overlay may **stretch down over the touch controls** (`extend`, class `ext`; the pad is hidden but keeps
+  its space, so the game screen never resizes). Ariel, 2026-12-04: "you can go over the controls on a small screen,
+  on the initial screen before you're in a level". Mid-level and on the clear card the controls always stay visible.
+  The title tries: as is → stretched → stretched with a 7-column level grid, then the top 3 if it still fits;
+  `.ov` scrolls as a last resort. A MutationObserver refits whenever the overlay's content changes.
 - Browser storage (key `kage`): `user {name,key}` (the key is the only proof of the name; the server keeps its
   SHA-256), `best {fingerprint: {f, g}}` (fastest, all-gold), `skipName`. The time is the game's own play
   clock (`runT`, physics time, reset on each load/restart).
