@@ -30,13 +30,16 @@ body{margin:0;background:var(--pane);color:var(--ink);font:500 15px/1.45 "Space 
 .stage{flex:1;display:grid;place-items:center;padding:4px 10px 8px;min-height:0}
 .screen{position:relative;box-shadow:0 0 0 3px var(--ink),8px 8px 0 3px rgba(0,0,0,.25)}
 canvas{display:block;width:100%;height:100%}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;background:rgba(184,183,174,.93)}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;overflow-y:auto;gap:14px;padding:18px;text-align:center;background:rgba(184,183,174,.93)}
 .ov.hide{display:none}
+.ov>*{flex-shrink:0}
 .ov h1{margin:0;font-size:clamp(40px,11vw,64px);line-height:.95;letter-spacing:-.04em}
 .ov h2{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.1}
 .ov p{margin:0;max-width:30ch;font-size:15px;color:#2c2b28}
 .grid{display:grid;grid-template-columns:repeat(5,44px);gap:7px}
 .grid button{height:42px;font:700 17px "Space Grotesk",sans-serif;background:var(--bg);border:2px solid var(--ink);color:var(--ink);cursor:pointer}
+.grid.tight{grid-template-columns:repeat(7,36px);gap:5px}.grid.tight button{height:36px;font-size:15px}
+.ov:has(>.grid.tight){gap:9px}.ov:has(>.grid.tight) h1{font-size:36px}.ov:has(>.grid.tight)>p{font-size:14px;line-height:1.35}
 .grid button.done{background:var(--ink);color:var(--bg)}
 .grid button:disabled{opacity:.3;cursor:default}
 .btn{font:700 17px "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);border:0;min-height:48px;padding:0 24px;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
@@ -89,6 +92,13 @@ canvas{display:block;width:100%;height:100%}
 .acct .or{text-align:center;font-size:12px;color:#4a4944}
 .acct .gb{min-height:44px;display:flex;justify-content:center}
 .ov a{color:var(--ink)}
+.meta .icon{display:grid;place-items:center}
+.lvpick{display:flex;align-items:center;gap:6px;font-size:14px;max-width:290px}.lvpick>span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvpick .icon{font-size:15px}.lvpick .icon[disabled]{opacity:.25;cursor:default}
+.lb.mini{max-width:250px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--ink);padding:6px 8px 5px;background:rgba(255,255,255,.12)}
+.lb.mini.one{padding:5px 10px;text-align:center;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb.mini .mh{font-size:12px;font-weight:700;text-align:center;margin-bottom:2px}
+@media (pointer:coarse){.keys.kb{display:none}}
 .hint{text-align:center;font-size:12px;color:#3d3c38;padding:0 10px 10px}
 @media (pointer:coarse){.pad{display:flex}.hint{display:none}}
 @media (max-width:380px){.logo small{display:none}.meta{gap:8px;font-size:13px}}
@@ -98,7 +108,7 @@ canvas{display:block;width:100%;height:100%}
 <header class="hud">
   <div class="logo" id="logo">ninjink<small id="lv">1-1</small></div>
   <div class="tbar" id="tbar" aria-label="time left"><i id="tfill"></i></div>
-  <div class="meta"><span><span class="dot"></span><b id="gold">0</b></span><span>✕<b id="deaths">0</b></span><button class="icon" id="mute" aria-label="Toggle sound">♪</button></div>
+  <div class="meta"><span><span class="dot"></span><b id="gold">0</b></span><span>✕<b id="deaths">0</b></span><button class="icon" id="lbtop" aria-label="Leaderboard" title="Leaderboard (L)"><svg width="17" height="15" viewBox="0 0 17 15" aria-hidden="true"><path fill="currentColor" d="M0 8h5v7H0zM6 2h5v13H6zM12 5h5v10h-5z"/></svg></button><button class="icon" id="mute" aria-label="Toggle sound">♪</button></div>
 </header>
 <main class="stage" id="stage">
   <div class="screen" id="screen">
@@ -300,19 +310,20 @@ function title(){mode='title';setTimeout(()=>{$('toast').style.opacity=0},0);loa
   const btns=LEVELS.map((l,i)=>`<button data-l="${i}" class="${store.done.includes(i)?'done':''}" ${i<=(store.next||0)?'':'disabled'} aria-label="Level ${i+1}: ${l.n}">${i+1}</button>`).join('');
   ov.innerHTML=`<h1>ninjink</h1><p>A tiny ninja. Grab gold for extra time, hit the switch, reach the door. Falls from too high hurt.${secretLine()}</p>
   <div class="grid">${btns}</div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="go">${store.next?'Continue':'Play'}</button><button class="btn ghost" id="lbb">Leaderboard</button></div>${store.user?`<div class="keys">Playing as <b dir="auto">${esc(store.user.name)}</b> · <button class="lnk" id="acb">${(store.user.kept||[]).length?'Account':'Keep your name'}</button></div>`:`<div class="keys">Have a name already? <button class="lnk" id="sib">Sign in</button></div>`}
-  <div class="keys">On a keyboard: ← → run · hold Shift to walk · Z or Space to jump</div>`;
+  <div class="lb mini" id="mini" role="button" tabindex="0" aria-label="Open the leaderboard" hidden></div>
+  <div class="keys kb">On a keyboard: ← → run · hold Shift to walk · Z or Space to jump · L leaderboard</div>`;
   ov.classList.remove('hide');
   ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>begin(+b.dataset.l));
-  $('go').onclick=()=>begin(Math.min(store.next||0,LEVELS.length-1));$('lbb').onclick=overall;if($('acb'))$('acb').onclick=account;if($('sib'))$('sib').onclick=signin;ov.classList.remove('lbc');}
+  $('go').onclick=()=>begin(Math.min(store.next||0,LEVELS.length-1));$('lbb').onclick=()=>openBoard();if($('acb'))$('acb').onclick=account;if($('sib'))$('sib').onclick=signin;ov.classList.remove('lbc');fitTitle();miniBoard()}
 function begin(i){justJoined=false;ov.classList.add('hide');load(i);mode='play';jPrev=true}
-function cleared(){mode='card';const lt=LEVELS[L].t;if(!store.done.includes(L))store.done.push(L);store.next=Math.max(store.next||0,Math.min(L+1,LEVELS.length-1));save();
+function cleared(again){mode='card';const lt=LEVELS[L].t;if(!store.done.includes(L))store.done.push(L);store.next=Math.max(store.next||0,Math.min(L+1,LEVELS.length-1));save();
   const last=L===LEVELS.length-1;
-  const run=onClear();
+  const run=again&&lastRun?lastRun:onClear();lastRun=run;
   ov.innerHTML=last?`<h2>All ${LEVELS.length} doors.</h2><p>You got the ninja home.</p><div class="stats"><span><b>${sec(run.ms)}</b>this level</span><span><b>${deaths}</b>deaths</span></div><div class="lb" id="lb"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="nx">Level select</button></div>`
   :`<h2>1-${L+1} clear</h2><div class="stats"><span><b>${sec(run.ms)}</b>your time</span><span><b>${goldGot}/${gold.length}</b>gold</span></div><div class="lb" id="lb"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn ghost" id="again">Retry</button><button class="btn" id="nx">Next</button></div>`;
-  ov.classList.remove('hide');ov.classList.add('lbc');showBoard(run);
+  ov.classList.remove('hide');ov.classList.add('lbc');showBoard(run,again);
   $('nx').onclick=last?title:()=>begin(L+1);if(!last)$('again').onclick=()=>begin(L);
   setTimeout(()=>{const b=$('nx');b&&b.focus()},60)}
 
@@ -323,7 +334,7 @@ const LH=LEVELS.map(l=>fnv(l.m.join('\n')));   // a level's board follows its ma
 store.best=store.best||{};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sec=ms=>(ms/1000).toFixed(2)+'s';
-let lbTab=0,justJoined=false;
+let lbTab=0,justJoined=false,lastRun=null;
 async function api(path,body){const h={'content-type':'application/json'};if(store.user)h['x-ninjink-key']=store.user.key;
   const r=await fetch(API+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));
@@ -333,8 +344,8 @@ function onClear(){const ms=Math.max(1,Math.round(runT*1000)),ag=gold.length>0&&
   if(!b.f||ms<b.f)b.f=ms;if(ag&&(!b.g||ms<b.g))b.g=ms;store.best[h]=b;save();return{ms,ag,h,hasGold:gold.length>0}}
 async function postBests(){for(const h of LH){const b=store.best[h];if(!b)continue;
   try{if(b.f)await api('/v1/score',{level:h,ms:b.f,allGold:false});if(b.g)await api('/v1/score',{level:h,ms:b.g,allGold:true})}catch(e){if(e.status===401)return}}}
-async function showBoard(run){const el=$('lb');if(!el)return;el.innerHTML='<div class="note">Loading leaderboard…</div>';
-  try{const d=store.user?await api('/v1/score',{level:run.h,ms:run.ms,allGold:run.ag}):await api('/v1/level/'+run.h);if($('lb')===el)drawBoard(el,d,run)}
+async function showBoard(run,again){const el=$('lb');if(!el)return;el.innerHTML='<div class="note">Loading leaderboard…</div>';
+  try{const d=store.user&&!again?await api('/v1/score',{level:run.h,ms:run.ms,allGold:run.ag}):await api('/v1/level/'+run.h);if($('lb')===el)drawBoard(el,d,run)}
   catch(e){if($('lb')!==el)return;if(e.status===401)return showBoard(run);
     if(e.status===422)try{const d=await api('/v1/level/'+run.h);if($('lb')!==el)return;drawBoard(el,d,run);
       el.insertAdjacentHTML('beforeend','<div class="note err">This time was not accepted.</div>');return}catch(e2){}
@@ -362,17 +373,63 @@ function drawBoard(el,d,run){const name=store.user&&store.user.name,tab=run.hasG
         el.innerHTML='<div class="note">Posting your times…</div>';await postBests();showBoard(run)}
       catch(e){$('uerr').textContent=e.message;$('unb').disabled=false}};
     $('unb').onclick=go;$('un').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}}
-async function overall(){mode='title';ov.classList.add('lbc');
-  ov.innerHTML=`<h2>Leaderboard</h2><p>Fastest total time for all ${LEVELS.length} levels.</p><div class="lb" id="lb"><div class="note">Loading…</div></div><button class="btn" id="bk">Back</button>`;
-  $('bk').onclick=title;const el=$('lb');
-  try{const d=await api('/v1/overall?levels='+LH.join(','));if($('lb')!==el)return;const name=store.user&&store.user.name;
-    let h=`<ol>${rows(d,name)}</ol>`;
-    if(!d.top.length)h=`<ol><li class="gap">Nobody has finished every level yet.</li></ol>`;
-    if(name&&d.me&&d.me.rank)h+=`<div class="note">You're #${d.me.rank} of ${d.count}</div>`;
-    else if(name&&d.me)h+=`<div class="note">You've posted times on ${d.me.done} of ${d.me.of} levels.</div>`;
-    else h+=`<div class="note">Finish a level and pick a username to join.</div>`;
-    el.innerHTML=h}
+// ---- the leaderboard screen: the top bar's podium button (or L) opens it at any moment. A running level is
+// paused (its clock and timer stop) and Resume puts the ninja back where it was; from the level-clear card, Back
+// shows the card again. "One level" browses every level's board with ◀ ▶; "All levels" is the overall board.
+let paused=null,bv={lvl:0,view:'lvl'};
+function openBoard(view){if(mode==='board')return closeBoard();
+  paused=['play','dying','won'].includes(mode)?{mode,modeT}:mode==='card'?{card:true}:null;
+  mode='board';keys.l=keys.r=false;bv={lvl:L,view:view||bv.view};drawBoardScreen()}
+function closeBoard(){if(mode!=='board')return;const pz=paused;paused=null;
+  if(pz&&pz.mode){mode=pz.mode;modeT=pz.modeT;jPrev=true;ov.classList.add('hide');ov.classList.remove('lbc')}
+  else if(pz&&pz.card)cleared(true);else title()}
+async function drawBoardScreen(){ov.classList.remove('hide');ov.classList.add('lbc');const i=bv.lvl;
+  ov.innerHTML=`<h2>Leaderboard</h2>
+    <div class="lb"><div class="tabs"><button data-v="lvl" class="${bv.view==='lvl'?'on':''}">One level</button><button data-v="all" class="${bv.view==='all'?'on':''}">All levels</button></div></div>
+    ${bv.view==='lvl'?`<div class="lvpick"><button class="icon" id="lvp" aria-label="Previous level" ${i?'':'disabled'}>◀</button><span><b>Level ${i+1}</b> · <span dir="auto">${esc(LEVELS[i].n)}</span></span><button class="icon" id="lvn" aria-label="Next level" ${i<LEVELS.length-1?'':'disabled'}>▶</button></div>`
+      :`<p style="font-size:13px">Fastest total time for all ${LEVELS.length} levels.</p>`}
+    <div class="lb" id="lb"><div class="note">Loading…</div></div>
+    <button class="btn" id="bk">${paused&&paused.mode?'Resume':'Back'}</button>`;
+  ov.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{bv.view=b.dataset.v;drawBoardScreen()});
+  if($('lvp'))$('lvp').onclick=()=>{if(bv.lvl>0){bv.lvl--;drawBoardScreen()}};
+  if($('lvn'))$('lvn').onclick=()=>{if(bv.lvl<LEVELS.length-1){bv.lvl++;drawBoardScreen()}};
+  $('bk').onclick=closeBoard;const el=$('lb');
+  try{if(bv.view==='all'){const d=await api('/v1/overall?levels='+LH.join(','));if($('lb')===el)drawOverall(el,d)}
+    else{const d=await api('/v1/level/'+LH[i]);if($('lb')===el)drawLevelBoard(el,d,LEVELS[i].m.join('').includes('$'))}}
   catch(e){if($('lb')===el)el.innerHTML='<div class="note">Leaderboard unavailable right now.</div>'}}
+const joinNote=()=>`<div class="note">Finish a level and pick a username to join. Have a name already? <button class="lnk" id="sin">Sign in</button></div>`;
+function drawLevelBoard(el,d,hasGold){const name=store.user&&store.user.name,tab=hasGold?lbTab:0,bd=tab?d.gold:d.fast;
+  let h=hasGold?`<div class="tabs"><button data-t="0" class="${tab?'':'on'}">Fastest</button><button data-t="1" class="${tab?'on':''}">All gold</button></div>`:'';
+  h+=`<ol>${rows(bd,name)}</ol>`;
+  if(name&&bd.me&&bd.me.rank<=10)h+=`<div class="note">You're #${bd.me.rank} of ${bd.count}</div>`;
+  else if(name&&!bd.me)h+=`<div class="note">${tab?'Grab every gold in one run to get on this board.':'No time from you on this level yet.'}</div>`;
+  else if(!name)h+=joinNote();
+  el.innerHTML=h;el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{lbTab=+b.dataset.t;drawLevelBoard(el,d,hasGold)});
+  if($('sin'))$('sin').onclick=()=>{paused=null;signin()}}
+function drawOverall(el,d){const name=store.user&&store.user.name;
+  let h=d.top.length?`<ol>${rows(d,name)}</ol>`:`<ol><li class="gap">Nobody has finished every level yet.</li></ol>`;
+  if(name&&d.me&&d.me.rank)h+=`<div class="note">You're #${d.me.rank} of ${d.count}</div>`;
+  else if(name&&d.me)h+=`<div class="note">You've posted times on ${d.me.done} of ${d.me.of} levels.</div>`;
+  else h+=joinNote();
+  el.innerHTML=h;if($('sin'))$('sin').onclick=()=>{paused=null;signin()}}
+// The title screen's small board: the top 3 on the level Continue starts. Tap it for the full screen.
+async function miniBoard(){const el=$('mini');if(!el)return;const i=L,name=store.user&&store.user.name;
+  try{const d=await api('/v1/level/'+LH[i]);if($('mini')!==el)return;const bd=d.fast;
+    let h=`<div class="mh">Level ${i+1} · fastest times</div>`;
+    h+=bd.top.length?`<ol>${bd.top.slice(0,3).map((r,k)=>`<li class="${name&&r.name===name?'me':''}"><span><span class="rk">${k+1}.</span><span dir="auto">${esc(r.name)}</span></span><span>${sec(r.ms)}</span></li>`).join('')}</ol>`
+      :'<div class="note" style="margin:0">No times yet. Be the first!</div>';
+    if(name&&bd.me&&bd.me.rank>3)h+=`<div class="note" style="margin-top:2px">You're #${bd.me.rank} of ${bd.count}</div>`;
+    const t=bd.top[0],you=name&&bd.me&&bd.me.rank?` · you #${bd.me.rank}`:'';
+    el._full=h;el._one=t?`Level ${i+1} record: <b dir="auto">${esc(t.name)}</b> ${sec(t.ms)}${you} ›`:`Level ${i+1}: no times yet. Be the first! ›`;
+    el.onclick=()=>openBoard('lvl');el.onkeydown=e=>{if(e.key==='Enter')openBoard('lvl')};fitTitle()}
+  catch(e){}}
+// A phone's title screen is short. Try, in order: the full top 3, then one line, then a tighter level grid
+// with each of those, then no box. If nothing fits, the screen scrolls (.ov has overflow-y:auto).
+function fitTitle(){const g=ov.querySelector('.grid'),el=$('mini');if(mode!=='title'||!g||!el)return;
+  const over=()=>ov.scrollHeight>ov.clientHeight+1,has=!!el._full;
+  for(const [t,m] of has?[[0,2],[0,1],[1,2],[1,1],[1,0]]:[[0,0],[1,0]]){
+    g.classList.toggle('tight',!!t);el.hidden=!m;el.classList.toggle('one',m===1);if(m)el.innerHTML=m===2?el._full:el._one;
+    if(!over())return}}
 
 // ---- keeping a name (stage 2): email code or Google; sign in on another device; sign out; delete ----
 // The Google script is loaded only when one of these screens opens (privacy.html says so).
@@ -445,6 +502,7 @@ function forget(u){
 let ac=null,muted=false;
 function audioInit(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 function sfx(f1,f2,dur,type,vol){if(!ac||muted)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+$('lbtop').onclick=e=>{e.currentTarget.blur();openBoard()};
 $('mute').onclick=()=>{audioInit();muted=!muted;$('mute').style.opacity=muted?.35:1};
 
 // ---- input ----
@@ -460,6 +518,8 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;au
   if(k==='ArrowRight'||k==='d'||k==='D')keys.r=true;
   if(JK.includes(k)){keys.j=true;if(mode==='card'&&!e.repeat&&k!=='ArrowUp'){const b=$('nx');b&&b.click()}}
   if((k==='r'||k==='R')&&mode==='play')die('reset');
+  if((k==='l'||k==='L')&&!e.repeat){openBoard();return}
+  if(k==='Escape'&&mode==='board'){closeBoard();return}
   if(k==='Escape'&&mode!=='title')title();
 });
 addEventListener('keyup',e=>{const k=e.key;if(k==='Shift')keys.sh=false;if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=false;if(k==='ArrowRight'||k==='d'||k==='D')keys.r=false;if(JK.includes(k))keys.j=false});
@@ -511,7 +571,7 @@ if(matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).
 const stage=$('stage'),scr=$('screen');
 function fit(){const w=stage.clientWidth-26,h=stage.clientHeight-20;S=Math.max(1,Math.min(w/VW,h/VH));DPR=Math.min(3,window.devicePixelRatio||1);
   scr.style.width=VW*S+'px';scr.style.height=VH*S+'px';cv.width=Math.round(VW*S*DPR);cv.height=Math.round(VH*S*DPR)}
-const ro=new ResizeObserver(fit);ro.observe(stage);fit();
+const ro=new ResizeObserver(()=>{fit();fitTitle()});ro.observe(stage);fit();
 let last=performance.now(),acc=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
   if(mode==='play'){acc+=dt*(EZ?.78:1);let n=0;while(acc>=1/120&&n<8&&mode==='play'){step(1/120);acc-=1/120;n++}if(n>=8)acc=0}

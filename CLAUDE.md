@@ -17,6 +17,9 @@ Ninjink is a tiny-ninja browser platformer (momentum, wall jumps, gold, switch �
 - Analytics: **Cloudflare Web Analytics** (cookie-free), site tag `f0e650297725475cbeee5dfed26babf2`; its beacon
   `<script>` is the last thing before `</body>` in `index.html`. Keep it when editing the page. Stats: Cloudflare
   dashboard → Analytics & Logs → Web Analytics → ninjink.com.
+  Its setting must be **"Enable with JS Snippet installation"** (manual), not "Enable" (automatic injection): the
+  site is DNS-only on Netlify, so in automatic mode Cloudflare refused every beacon (`/cdn-cgi/rum` → 404) and
+  counted 0 visits (found 2026-12-04). The API token can't change this setting; Ariel does it in the dashboard.
 - To make pushes deploy by themselves later: Netlify → ninjink → Project configuration → Build & deploy →
   Link repository → GitHub → ninjink (build command empty, publish directory `.`).
 
@@ -73,8 +76,16 @@ stage 2 = "if you want to save your username and be able to access it, put your 
   both only when the request is to 127.0.0.1/localhost.
 - In the game: after each clear the card shows the level's **Fastest** and **All gold** boards (top 10 +
   your rank). A player without a name gets a "pick a username" box once ("Not now" hides it; a "Join the
-  leaderboard" link stays). Joining posts every local best saved so far. The title screen's **Leaderboard**
-  button shows the overall board: total time over all levels, only for players with a time on every level.
+  leaderboard" link stays). Joining posts every local best saved so far.
+- The leaderboard screen (2026-12-04, Ariel: "always be able to go to the leaderboard, even in the middle of a
+  level"): the podium button in the top bar (`#lbtop`), the **L** key, the title's **Leaderboard** button and the
+  title's small board all open it (`openBoard`). Tabs **One level** (◀ ▶ through every level, Fastest / All gold)
+  and **All levels** (total time over all levels, only for players with a time on every level). Opened mid-level
+  it pauses the level (mode `board`, the clock and the ninja freeze); **Resume** / Esc / L carry on from the same
+  spot (`closeBoard`). Opened from a clear card, **Back** returns to that card without posting the time again.
+- The title's small board (`miniBoard`, `fitTitle`): the top 3 on the level Continue starts. A short screen
+  (phones) gets, in order, one line ("Level 1 record: name 0.60s"), a 7-column level grid, then no small board,
+  whichever fits first; the title never runs under the controls (`.ov` scrolls as a last resort).
 - Browser storage (key `kage`): `user {name,key}` (the key is the only proof of the name; the server keeps its
   SHA-256), `best {fingerprint: {f, g}}` (fastest, all-gold), `skipName`. The time is the game's own play
   clock (`runT`, physics time, reset on each load/restart).
@@ -140,7 +151,8 @@ Secrets: there are 3 stars, in levels 1, 3 and 6. The text "3" is hardcoded in `
   - **Test changes off the live site first** (Ariel, 2026-12-03, "you're publishing it to a test, right? Not live"):
     publish experiments with `python tools/deploy.py --draft` (a Netlify draft deploy, always at
     https://test--ninjink.netlify.app, never touches ninjink.com) and only publish to ninjink.com when he says so.
-  - Keyboard: arrows/A-D to run, Shift to walk, Z/Space/↑ to jump (hold for higher), R to restart, Esc for the menu.
+  - Keyboard: arrows/A-D to run, Shift to walk, Z/Space/↑ to jump (hold for higher), R to restart, L for the
+    leaderboard (pauses the level), Esc for the menu.
 - Saves use `localStorage` key **`kage`** (the old name, kept so saves survive). The store has `v:2` and holds `done[]`, `next`, `stars{}` and `goldNinja`.
 - Easter eggs: the Konami code or tapping the logo 7× toggles a golden ninja; idling 6 s makes him meditate with "z"s; collecting all 3 stars turns the scarf gold; death-count milestone messages appear at 25/50/100/250.
 
