@@ -47,8 +47,9 @@ Ariel is not a developer. Explain steps in plain language, and give him exact co
 
 ## Leaderboards (stage 1 built 2026-12-03, stage 2 built 2026-12-04)
 
-**Status:** the server is live; the game with leaderboards is on the test address only
-(https://test--ninjink.netlify.app); ninjink.com waits for Ariel's go (`python tools/deploy.py`).
+**Status:** live on ninjink.com since 2026-12-04 (Ariel: "you can push everything that's on the test site
+live"; published at `c3684d1`, the same game files as the tested `05a7a60`). New changes still go to the test
+address first (`--draft`) and to ninjink.com only on his word.
 **Both sign-in methods are on** (2026-12-04):
 - Email codes: Ariel's Resend account (free plan) has ninjink.com verified; its account key is a network secret for
   api.resend.com in "Finance1"; `tools/email_setup.py` added the DNS records (DKIM `resend._domainkey`, MX/SPF/CNAME
