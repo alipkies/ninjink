@@ -19,7 +19,12 @@ Ninjink is a tiny-ninja browser platformer (momentum, wall jumps, gold, switch �
   dashboard → Analytics & Logs → Web Analytics → ninjink.com.
   Its setting must be **"Enable with JS Snippet installation"** (manual), not "Enable" (automatic injection): the
   site is DNS-only on Netlify, so in automatic mode Cloudflare refused every beacon (`/cdn-cgi/rum` → 404) and
-  counted 0 visits (found 2026-12-04). The API token can't change this setting; Ariel does it in the dashboard.
+  counted 0 visits (found 2026-12-04). The API token can't change this setting; Ariel does it in the dashboard
+  (or a session with his Cloudflare connector, `mcp__cloudflare__*`, connected 2026-12-04).
+  **Tag vs token:** the beacon's `token` is the site *token* `d02ffe06e793465fb43870fda2422e96` (the API's
+  `rum/site_info` → `site_token`); `f0e650…` is the site *tag* (its id in Cloudflare and in analytics queries).
+  Putting the tag in the beacon would stop all counting. It was suggested twice on 2026-12-04 and checked
+  against the API both times: the live page and the repo already carry the right token, and visits are counted.
 - To make pushes deploy by themselves later: Netlify → ninjink → Project configuration → Build & deploy →
   Link repository → GitHub → ninjink (build command empty, publish directory `.`).
 
