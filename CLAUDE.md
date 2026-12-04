@@ -41,9 +41,12 @@ Ariel is not a developer. Explain steps in plain language, and give him exact co
 
 **Status:** the server is live; the game with leaderboards is on the test address only
 (https://test--ninjink.netlify.app); ninjink.com waits for Ariel's go (`python tools/deploy.py`).
-Stage 2's sign-in methods are off until Ariel's setup: Google needs his OAuth client id in `api/settings.json`
-(then `python tools/api_deploy.py`); email needs his Resend account key as a network secret for
-api.resend.com (then `python tools/email_setup.py`). With both off, the screens say "coming soon".
+**Email codes are on** (2026-12-04): Ariel's Resend account (free plan) has ninjink.com verified; its account key is a
+network secret for api.resend.com in "Finance1"; `tools/email_setup.py` added the DNS records (DKIM
+`resend._domainkey`, MX/SPF/CNAME on `send`/`rsend`, `_dmarc` p=none; the apex Email Routing records untouched) and
+put a send-only key on the Worker. Open/click tracking is off in Resend (privacy.html promises no tracking).
+**Google sign-in is off** until Ariel sends his OAuth client id: put it in `api/settings.json`, then
+`python tools/api_deploy.py`. With a method off, the screens just don't offer it.
 
 Ariel's plan: stage 1 = pick a username, saved in the browser like progress (no email, no Google);
 stage 2 = "if you want to save your username and be able to access it, put your email or Google in".
