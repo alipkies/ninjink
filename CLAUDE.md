@@ -89,8 +89,12 @@ stage 2 = "if you want to save your username and be able to access it, put your 
   title) the overlay may **stretch down over the touch controls** (`extend`, class `ext`; the pad is hidden but keeps
   its space, so the game screen never resizes). Ariel, 2026-12-04: "you can go over the controls on a small screen,
   on the initial screen before you're in a level". Mid-level and on the clear card the controls always stay visible.
-  The title tries: as is → stretched → stretched with a 7-column level grid, then the top 3 if it still fits;
-  `.ov` scrolls as a last resort. A MutationObserver refits whenever the overlay's content changes.
+  Stretched, the card also takes the controls' full width (a 320 px phone's game screen is only ~250 px wide).
+  The title tries: as is → stretched → stretched with a 7-column level grid, then the top 3 if it still fits.
+  The clear card never covers the controls (thumbs rest there as a level ends): it trims its list to top 5 / 3 /
+  1 / none instead (your row and "You're #N" stay). `.ov` scrolls as a last resort. A MutationObserver refits
+  whenever the overlay's content changes. Checked 2026-12-04 on 320×568, 375×553 (iPhone SE in Safari),
+  360×640, 320×658 and 390×664: all 16 leaderboard/login screens fit, no sideways overflow.
 - Browser storage (key `kage`): `user {name,key}` (the key is the only proof of the name; the server keeps its
   SHA-256), `best {fingerprint: {f, g}}` (fastest, all-gold), `skipName`. The time is the game's own play
   clock (`runT`, physics time, reset on each load/restart).
